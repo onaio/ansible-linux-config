@@ -8,6 +8,17 @@
       register: somaxconn
       changed_when: false
 
+    - name: Read the sysctl drop-in
+      ansible.builtin.slurp:
+        src: /etc/sysctl.d/60-linux-config.conf
+      register: sysctl_drop_in
+
+    - name: Look for role settings in /etc/sysctl.conf
+      ansible.builtin.command: grep -s -e somaxconn -e swappiness /etc/sysctl.conf
+      register: sysctl_conf_grep
+      changed_when: false
+      failed_when: sysctl_conf_grep.rc > 2
+
     - name: Read limits.conf
       ansible.builtin.slurp:
         src: /etc/security/limits.conf
@@ -17,4 +28,7 @@
       ansible.builtin.assert:
         that:
           - somaxconn.stdout == "4096"
+          - "'net.core.somaxconn=4096' in (sysctl_drop_in.content | b64decode)"
+          - "'vm.swappiness=0' in (sysctl_drop_in.content | b64decode)"
+          - sysctl_conf_grep.rc != 0
           - "'* hard nofile 65535' in (limits_conf.content | b64decode)"
