@@ -11,6 +11,7 @@
   ansible.posix.sysctl:
     name: "{{ item.name }}"
     value: "{{ item.value }}"
+    sysctl_file: "{{ linux_config_sysctl_file }}"
   with_items:
     - { name: "fs.file-max", value: "{{ linux_hard_nofile | default(65535) }}" }
     - { name: "net.core.somaxconn", value: 4096 }
@@ -26,6 +27,7 @@
   ansible.posix.sysctl:
     name: "{{ item.name }}"
     value: "{{ item.value }}"
+    sysctl_file: "{{ linux_config_sysctl_file }}"
   with_items:
     - { name: "net.ipv4.tcp_tw_reuse", value: "{{ linux_config_tcp_tw_reuse }}" }
   when: ansible_lsb.major_release|int < 18
@@ -44,16 +46,11 @@
     - "* hard nproc {{ linux_hard_nproc | default(16384) }}"
     - "* soft nproc {{ linux_soft_nproc | default(16384) }}"
 
-- name: Update sysctl.conf limits
-  ansible.builtin.lineinfile:
-    dest: /etc/sysctl.conf
-    line: "{{ item }}"
-    state: present
-    insertafter: EOF
-    create: true
-    mode: "0644"
-  with_items:
-    - "vm.swappiness = 0"
+- name: Turn off swapping
+  ansible.posix.sysctl:
+    name: vm.swappiness
+    value: "0"
+    sysctl_file: "{{ linux_config_sysctl_file }}"
   when: linux_config_swap_off
 
 - name: Set noatime for partitions by src

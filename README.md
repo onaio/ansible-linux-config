@@ -8,6 +8,8 @@ Options
 
 `linux_config_swap_off`, binary, default `True`, turn swap on or off.
 
+`linux_config_sysctl_file`, string, default `/etc/sysctl.d/60-linux-config.conf`, file the role writes its kernel settings to.
+
 `linux_config_noatime_srcs`, list, default empty list, disable access time on the set of src mount points to improve IO.
 
 `linux_config_tcp_fin_timeout`, integer, default 15, TCP FIN timeout value in seconds default linux appears to default this to 60, we're defaulting it lower.
