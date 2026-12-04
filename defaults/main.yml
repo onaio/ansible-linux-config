@@ -1,4 +1,6 @@
-linux_config_swap_off: True
+---
+linux_config_swap_off: true
+linux_config_sysctl_file: /etc/sysctl.d/60-linux-config.conf
 linux_config_noatime_srcs: []
 linux_config_tcp_fin_timeout: 15
 linux_config_tcp_tw_reuse: 1
